@@ -1,0 +1,47 @@
+services:
+  backend:
+    build:
+      context: ./backend-comandera
+      dockerfile: Dockerfile
+    container_name: comandera-backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/comandera.db
+      - JwtSettings__SecretKey=${JWT_SECRET_KEY:-TuClaveSecretaMuyLargaYSeguraParaJWTDeAlMenos32Caracteres!}
+      - JwtSettings__Issuer=ComanderaAPI
+      - JwtSettings__Audience=ComanderaApp
+      - JwtSettings__AccessTokenExpirationMinutes=60
+      - JwtSettings__RefreshTokenExpirationDays=7
+      - CorsSettings__AllowedOrigins__0=https://51.178.55.95
+      - CorsSettings__AllowedOrigins__1=http://51.178.55.95
+      - CorsSettings__AllowedOrigins__2=https://www.comanderalaspalmeras.com
+      - CorsSettings__AllowedOrigins__3=https://comanderalaspalmeras.com
+    volumes:
+      - sqlite_data:/app/data
+    networks:
+      - comandera-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend-comandera
+      dockerfile: Dockerfile
+    container_name: comandera-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /home/ubuntu/comandera_las_palmeras/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+    networks:
+      - comandera-network
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
+    driver: local
+
+networks:
+  comandera-network:
+    driver: bridge

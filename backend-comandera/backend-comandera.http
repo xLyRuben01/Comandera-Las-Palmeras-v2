@@ -1,0 +1,6 @@
+@backend_comandera_HostAddress = http://localhost:5143
+
+GET {{backend_comandera_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
